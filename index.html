@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>FinControl - Fintech Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- SIDEBAR (Desktop) -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-wallet"></i>
+                </div>
+                <span>FinControl</span>
+            </div>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item active" data-section="dashboard">
+                <i class="fas fa-th-large"></i>
+                <span>Dashboard</span>
+            </li>
+            <li class="nav-item" data-section="carteira">
+                <i class="fas fa-wallet"></i>
+                <span>Carteira</span>
+            </li>
+            <li class="nav-item" data-section="metas">
+                <i class="fas fa-bullseye"></i>
+                <span>Metas</span>
+            </li>
+            <li class="nav-item" data-section="entradas">
+                <i class="fas fa-arrow-trend-up"></i>
+                <span>Entradas</span>
+            </li>
+            <li class="nav-item" data-section="saidas">
+                <i class="fas fa-arrow-trend-down"></i>
+                <span>Saídas</span>
+            </li>
+            <li class="nav-item" data-section="relatorio">
+                <i class="fas fa-file-invoice-dollar"></i>
+                <span>Relatório</span>
+            </li>
+            <li class="nav-item" data-section="configuracoes">
+                <i class="fas fa-gear"></i>
+                <span>Configurações</span>
+            </li>
+        </ul>
+        <div class="sidebar-footer">
+            <div class="quick-balance">
+                <span class="balance-label">Saldo Atual</span>
+                <span class="balance-value" id="quickBalance">R$ 0,00</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- OVERLAY MOBILE -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="main-content">
+
+        <!-- HEADER -->
+        <header class="top-header">
+            <button class="mobile-menu-btn" id="mobileMenuBtn">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="header-info">
+                <h1 id="pageTitle">Dashboard</h1>
+                <p id="pageSubtitle">Visão geral das suas finanças</p>
+            </div>
+            <div class="header-actions">
+                <div class="month-selector">
+                    <button class="month-nav-btn" id="prevMonth" title="Mês anterior">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <span class="month-display" id="monthDisplay">Fevereiro 2026</span>
+                    <button class="month-nav-btn" id="nextMonth" title="Próximo mês">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+                <div class="header-date">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span id="currentDate"></span>
+                </div>
+            </div>
+        </header>
+
+        <!-- ============ SEÇÃO: DASHBOARD ============ -->
+        <section class="content-section active" id="sec-dashboard">
+            <!-- Saldo Hero Card -->
+            <div class="hero-balance-card">
+                <div class="hero-balance-bg"></div>
+                <div class="hero-balance-content">
+                    <span class="hero-label">Saldo do Mês</span>
+                    <span class="hero-value" id="kpiSaldo">R$ 0,00</span>
+                    <div class="hero-stats">
+                        <div class="hero-stat income">
+                            <i class="fas fa-arrow-up"></i>
+                            <div>
+                                <span class="hero-stat-label">Receitas</span>
+                                <span class="hero-stat-value" id="kpiReceitas">R$ 0,00</span>
+                            </div>
+                        </div>
+                        <div class="hero-stat-divider"></div>
+                        <div class="hero-stat expense">
+                            <i class="fas fa-arrow-down"></i>
+                            <div>
+                                <span class="hero-stat-label">Despesas</span>
+                                <span class="hero-stat-value" id="kpiDespesas">R$ 0,00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPI Mini Cards -->
+            <div class="kpi-grid">
+                <div class="kpi-card kpi-savings">
+                    <div class="kpi-icon"><i class="fas fa-piggy-bank"></i></div>
+                    <div class="kpi-info">
+                        <span class="kpi-label">Economia</span>
+                        <span class="kpi-value" id="kpiEconomia">0%</span>
+                    </div>
+                </div>
+                <div class="kpi-card kpi-transactions">
+                    <div class="kpi-icon"><i class="fas fa-exchange-alt"></i></div>
+                    <div class="kpi-info">
+                        <span class="kpi-label">Transações</span>
+                        <span class="kpi-value" id="kpiTransacoes">0</span>
+                    </div>
+                </div>
+                <div class="kpi-card kpi-pending">
+                    <div class="kpi-icon"><i class="fas fa-clock"></i></div>
+                    <div class="kpi-info">
+                        <span class="kpi-label">Previsto</span>
+                        <span class="kpi-value" id="kpiPrevisto">R$ 0,00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Health HUD - Status de Saúde Financeira -->
+            <div id="healthHUD" class="health-hud health-hud--stable">
+                <div class="health-hud__icon"><i class="fas fa-check-circle"></i></div>
+                <div class="health-hud__info">
+                    <span class="health-hud__label">Doutrina em dia</span>
+                    <span class="health-hud__detail">Todos os grupos dentro do teto</span>
+                </div>
+            </div>
+
+            <!-- Widget Doutrina 45/25/20/10 - Accordion -->
+            <div class="glass-card doutrina-section">
+                <div class="section-header-inline">
+                    <h3><i class="fas fa-shield-halved"></i> Doutrina 45/25/20/10</h3>
+                    <span class="chart-period">Saúde Financeira</span>
+                </div>
+                <div id="doutrinaWidget" class="doutrina-accordion"></div>
+                <div id="doutrinaOverflow"></div>
+            </div>
+
+            <!-- Charts -->
+            <div class="charts-grid">
+                <div class="chart-card chart-wide">
+                    <div class="chart-header">
+                        <h3><i class="fas fa-chart-bar"></i> Receitas vs Despesas</h3>
+                        <span class="chart-period">Últimos 6 meses</span>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="chartBarRecDesp"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3><i class="fas fa-chart-pie"></i> Despesas por Categoria</h3>
+                        <span class="chart-period">Mês atual</span>
+                    </div>
+                    <div class="chart-body chart-body-doughnut">
+                        <canvas id="chartDoughnutCat"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card chart-wide">
+                    <div class="chart-header">
+                        <h3><i class="fas fa-chart-line"></i> Evolução do Saldo</h3>
+                        <span class="chart-period">Últimos 6 meses</span>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="chartLineSaldo"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3><i class="fas fa-bullseye"></i> Progresso das Metas</h3>
+                    </div>
+                    <div class="chart-body" id="dashboardMetas">
+                        <p class="empty-state"><i class="fas fa-flag-checkered"></i><br>Nenhuma meta cadastrada</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ SEÇÃO: CARTEIRA UNIFICADA ============ -->
+        <section class="content-section" id="sec-carteira">
+            <div class="section-toolbar">
+                <h2><i class="fas fa-wallet"></i> Carteira Unificada</h2>
+                <div class="carteira-filters">
+                    <button class="filter-chip active" data-filter="all">Todos</button>
+                    <button class="filter-chip" data-filter="entrada">
+                        <i class="fas fa-arrow-up"></i> Entradas
+                    </button>
+                    <button class="filter-chip" data-filter="saida">
+                        <i class="fas fa-arrow-down"></i> Saídas
+                    </button>
+                </div>
+            </div>
+
+            <!-- Resumo compacto -->
+            <div class="carteira-summary">
+                <div class="carteira-summary-item income">
+                    <div class="carteira-summary-icon"><i class="fas fa-arrow-up"></i></div>
+                    <div>
+                        <span class="carteira-summary-label">Entradas</span>
+                        <span class="carteira-summary-value" id="carteiraTotalEntradas">R$ 0,00</span>
+                    </div>
+                </div>
+                <div class="carteira-summary-item expense">
+                    <div class="carteira-summary-icon"><i class="fas fa-arrow-down"></i></div>
+                    <div>
+                        <span class="carteira-summary-label">Saídas</span>
+                        <span class="carteira-summary-value" id="carteiraTotalSaidas">R$ 0,00</span>
+                    </div>
+                </div>
+                <div class="carteira-summary-item balance">
+                    <div class="carteira-summary-icon"><i class="fas fa-scale-balanced"></i></div>
+                    <div>
+                        <span class="carteira-summary-label">Saldo</span>
+                        <span class="carteira-summary-value" id="carteiraSaldo">R$ 0,00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Timeline -->
+            <div class="glass-card timeline-container">
+                <div id="carteiraTimeline" class="timeline">
+                    <p class="empty-state" id="carteiraEmpty">
+                        <i class="fas fa-wallet"></i><br>
+                        Nenhuma transação neste mês.<br>
+                        <small>Use o botão + para adicionar!</small>
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ SEÇÃO: INSTRUÇÕES ============ -->
+        <section class="content-section" id="sec-instrucoes">
+            <div class="instructions-grid">
+                <div class="instruction-card">
+                    <div class="instruction-icon" style="background: linear-gradient(135deg, #4ecdc4, #44a08d);">
+                        <i class="fas fa-chart-pie"></i>
+                    </div>
+                    <h3>Dashboard</h3>
+                    <p>Acompanhe suas finanças em tempo real com gráficos interativos, KPIs e indicadores visuais do seu saldo, receitas e despesas.</p>
+                </div>
+                <div class="instruction-card">
+                    <div class="instruction-icon" style="background: linear-gradient(135deg, #ffd93d, #ff6b35);">
+                        <i class="fas fa-bullseye"></i>
+                    </div>
+                    <h3>Metas Financeiras</h3>
+                    <p>Defina metas de economia com valor alvo e prazo. Acompanhe o progresso de cada meta através de barras visuais e atualize os valores.</p>
+                </div>
+                <div class="instruction-card">
+                    <div class="instruction-icon" style="background: linear-gradient(135deg, #00d4aa, #00b894);">
+                        <i class="fas fa-wallet"></i>
+                    </div>
+                    <h3>Carteira Unificada</h3>
+                    <p>Visualize entradas e saídas em uma timeline cronológica. Filtre por tipo de transação e acompanhe o fluxo do seu dinheiro.</p>
+                </div>
+                <div class="instruction-card">
+                    <div class="instruction-icon" style="background: linear-gradient(135deg, #ff6b6b, #ee5a24);">
+                        <i class="fas fa-arrow-trend-down"></i>
+                    </div>
+                    <h3>Saídas (Despesas)</h3>
+                    <p>Registre todas as suas despesas separadas por categoria: moradia, alimentação, transporte, saúde, educação, lazer e outras.</p>
+                </div>
+                <div class="instruction-card">
+                    <div class="instruction-icon" style="background: linear-gradient(135deg, #a29bfe, #6c5ce7);">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                    </div>
+                    <h3>Relatório Financeiro</h3>
+                    <p>Veja um resumo completo das suas finanças com comparativos mensais, totais de receitas e despesas, e evolução do saldo.</p>
+                </div>
+                <div class="instruction-card">
+                    <div class="instruction-icon" style="background: linear-gradient(135deg, #fd79a8, #e84393);">
+                        <i class="fas fa-lightbulb"></i>
+                    </div>
+                    <h3>Dicas</h3>
+                    <p>Seus dados são salvos automaticamente no navegador. Use categorias para organizar melhor seus gastos. Acompanhe o dashboard regularmente!</p>
+                </div>
+            </div>
+
+            <div class="glass-card" style="margin-top: 2rem;">
+                <h3><i class="fas fa-rocket"></i> Como começar</h3>
+                <div class="steps-list">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-text">
+                            <strong>Defina suas metas</strong> — Vá até a seção "Metas" e cadastre seus objetivos financeiros com valores e prazos.
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-text">
+                            <strong>Registre suas receitas</strong> — Na seção "Entradas", adicione todas as suas fontes de renda do mês.
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <div class="step-text">
+                            <strong>Registre suas despesas</strong> — Na seção "Saídas", adicione todos os seus gastos categorizados.
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">4</div>
+                        <div class="step-text">
+                            <strong>Acompanhe a Carteira</strong> — Visualize todas as transações na timeline unificada.
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">5</div>
+                        <div class="step-text">
+                            <strong>Analise os relatórios</strong> — Compare meses e identifique padrões nos seus gastos.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ SEÇÃO: METAS ============ -->
+        <section class="content-section" id="sec-metas">
+            <div class="section-toolbar">
+                <h2><i class="fas fa-bullseye"></i> Metas Financeiras</h2>
+                <button class="btn btn-primary" onclick="MetasModule.openModal()">
+                    <i class="fas fa-plus"></i> Nova Meta
+                </button>
+            </div>
+            <div class="glass-card">
+                <div class="table-responsive">
+                    <table class="data-table" id="metasTable">
+                        <thead>
+                            <tr>
+                                <th>Meta</th>
+                                <th>Valor Alvo</th>
+                                <th>Valor Atual</th>
+                                <th>Prazo</th>
+                                <th>Progresso</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="metasBody"></tbody>
+                    </table>
+                </div>
+                <p class="empty-state" id="metasEmpty">
+                    <i class="fas fa-flag-checkered"></i><br>
+                    Nenhuma meta cadastrada.<br>
+                    <small>Clique em "Nova Meta" para começar!</small>
+                </p>
+            </div>
+        </section>
+
+        <!-- ============ SEÇÃO: ENTRADAS ============ -->
+        <section class="content-section" id="sec-entradas">
+            <div class="section-toolbar">
+                <h2><i class="fas fa-arrow-trend-up"></i> Entradas (Receitas)</h2>
+                <button class="btn btn-success" onclick="EntradasModule.openModal()">
+                    <i class="fas fa-plus"></i> Nova Entrada
+                </button>
+            </div>
+            <div class="summary-bar summary-income">
+                <div class="summary-item">
+                    <span class="summary-label">Total do Mês</span>
+                    <span class="summary-value" id="totalEntradasMes">R$ 0,00</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Quantidade</span>
+                    <span class="summary-value" id="qtdEntradasMes">0</span>
+                </div>
+            </div>
+            <div class="glass-card">
+                <div class="table-responsive">
+                    <table class="data-table" id="entradasTable">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Categoria</th>
+                                <th>Descrição</th>
+                                <th>Valor</th>
+                                <th>Forma</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="entradasBody"></tbody>
+                    </table>
+                </div>
+                <p class="empty-state" id="entradasEmpty">
+                    <i class="fas fa-coins"></i><br>
+                    Nenhuma entrada registrada neste mês.<br>
+                    <small>Clique em "Nova Entrada" para adicionar!</small>
+                </p>
+            </div>
+        </section>
+
+        <!-- ============ SEÇÃO: SAÍDAS ============ -->
+        <section class="content-section" id="sec-saidas">
+            <div class="section-toolbar">
+                <h2><i class="fas fa-arrow-trend-down"></i> Saídas (Despesas)</h2>
+                <button class="btn btn-danger" onclick="SaidasModule.openModal()">
+                    <i class="fas fa-plus"></i> Nova Saída
+                </button>
+            </div>
+            <div class="summary-bar summary-expense">
+                <div class="summary-item">
+                    <span class="summary-label">Total do Mês</span>
+                    <span class="summary-value" id="totalSaidasMes">R$ 0,00</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Quantidade</span>
+                    <span class="summary-value" id="qtdSaidasMes">0</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Concluído</span>
+                    <span class="summary-value" id="saidasConcluido" style="color:var(--green)">R$ 0,00</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Previsto</span>
+                    <span class="summary-value" id="saidasPrevisto" style="color:var(--gold)">R$ 0,00</span>
+                </div>
+            </div>
+            <div class="glass-card">
+                <div class="table-responsive">
+                    <table class="data-table" id="saidasTable">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Categoria</th>
+                                <th>Descrição</th>
+                                <th>Valor</th>
+                                <th>Forma</th>
+                                <th>Cartão</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="saidasBody"></tbody>
+                    </table>
+                </div>
+                <p class="empty-state" id="saidasEmpty">
+                    <i class="fas fa-receipt"></i><br>
+                    Nenhuma saída registrada neste mês.<br>
+                    <small>Clique em "Nova Saída" para adicionar!</small>
+                </p>
+            </div>
+        </section>
+
+        <!-- ============ SEÇÃO: RELATÓRIO ============ -->
+        <section class="content-section" id="sec-relatorio">
+            <div class="section-toolbar">
+                <h2><i class="fas fa-file-invoice-dollar"></i> Relatório Financeiro</h2>
+            </div>
+
+            <div class="report-summary">
+                <div class="report-card report-income">
+                    <i class="fas fa-arrow-trend-up"></i>
+                    <div>
+                        <span class="report-label">Total Receitas</span>
+                        <span class="report-value" id="reportReceitas">R$ 0,00</span>
+                    </div>
+                </div>
+                <div class="report-card report-expense">
+                    <i class="fas fa-arrow-trend-down"></i>
+                    <div>
+                        <span class="report-label">Total Despesas</span>
+                        <span class="report-value" id="reportDespesas">R$ 0,00</span>
+                    </div>
+                </div>
+                <div class="report-card report-balance">
+                    <i class="fas fa-scale-balanced"></i>
+                    <div>
+                        <span class="report-label">Saldo</span>
+                        <span class="report-value" id="reportSaldo">R$ 0,00</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card" style="margin-top: 1.5rem;">
+                <h3 style="margin-bottom: 1rem;"><i class="fas fa-table"></i> Comparativo Mensal</h3>
+                <div class="table-responsive">
+                    <table class="data-table" id="relatorioTable">
+                        <thead>
+                            <tr>
+                                <th>Mês</th>
+                                <th>Receitas</th>
+                                <th>Despesas</th>
+                                <th>Saldo</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="relatorioBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ SEÇÃO: CONFIGURAÇÕES ============ -->
+        <section class="content-section" id="sec-configuracoes">
+            <div class="section-toolbar">
+                <h2><i class="fas fa-gear"></i> Configurações Gerais</h2>
+            </div>
+
+            <div class="settings-grid">
+                <!-- Categorias de Entrada -->
+                <div class="settings-card">
+                    <h3><i class="fas fa-arrow-trend-up"></i> Categorias de Entrada</h3>
+                    <div id="configCategoriasEntrada"></div>
+                </div>
+
+                <!-- Categorias de Saída -->
+                <div class="settings-card">
+                    <h3><i class="fas fa-arrow-trend-down"></i> Categorias de Saída</h3>
+                    <div id="configCategoriasSaida"></div>
+                </div>
+
+                <!-- Cartões de Crédito -->
+                <div class="settings-card">
+                    <h3><i class="fas fa-credit-card"></i> Cartões de Crédito</h3>
+                    <div id="configCartoes"></div>
+                </div>
+
+                <!-- Formas de Pagamento -->
+                <div class="settings-card">
+                    <h3><i class="fas fa-money-bill-wave"></i> Formas de Pagamento</h3>
+                    <div id="configFormas"></div>
+                </div>
+            </div>
+
+            <!-- Ações -->
+            <h3 style="margin-top: 32px; margin-bottom: 16px; color: var(--text-primary);"><i class="fas fa-tools" style="color: var(--blue);"></i> Ferramentas</h3>
+            <div class="settings-actions">
+                <div class="glass-card action-export" id="configExport">
+                    <i class="fas fa-download"></i>
+                    <div class="settings-action-title">Exportar Dados</div>
+                    <span>Baixar backup em JSON</span>
+                </div>
+                <div class="glass-card action-import" id="configImport">
+                    <i class="fas fa-upload"></i>
+                    <div class="settings-action-title">Importar Dados</div>
+                    <span>Restaurar de um backup JSON</span>
+                </div>
+                <div class="glass-card action-restore" id="configRestore">
+                    <i class="fas fa-rotate-left"></i>
+                    <div class="settings-action-title">Restaurar Padrão</div>
+                    <span>Resetar categorias e cartões</span>
+                </div>
+                <div class="glass-card action-clear settings-card-danger" id="configClear">
+                    <i class="fas fa-trash-can"></i>
+                    <div class="settings-action-title">Limpar Tudo</div>
+                    <span>Apagar todos os dados</span>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FAB - Botão Flutuante de Ação Rápida -->
+    <div class="fab-container" id="fabContainer">
+        <div class="fab-actions" id="fabActions">
+            <button class="fab-action-btn fab-entrada" id="fabEntrada" title="Nova Entrada">
+                <i class="fas fa-arrow-up"></i>
+                <span>Entrada</span>
+            </button>
+            <button class="fab-action-btn fab-saida" id="fabSaida" title="Nova Saída">
+                <i class="fas fa-arrow-down"></i>
+                <span>Saída</span>
+            </button>
+            <button class="fab-action-btn fab-meta" id="fabMeta" title="Nova Meta">
+                <i class="fas fa-bullseye"></i>
+                <span>Meta</span>
+            </button>
+        </div>
+        <button class="fab-main" id="fabMain" title="Novo lançamento">
+            <i class="fas fa-plus"></i>
+        </button>
+    </div>
+
+    <!-- BOTTOM NAV (Mobile) -->
+    <nav class="bottom-nav" id="bottomNav">
+        <button class="bottom-nav-item active" data-section="dashboard">
+            <i class="fas fa-th-large"></i>
+            <span>Home</span>
+        </button>
+        <button class="bottom-nav-item" data-section="carteira">
+            <i class="fas fa-wallet"></i>
+            <span>Carteira</span>
+        </button>
+        <button class="bottom-nav-item" data-section="metas">
+            <i class="fas fa-bullseye"></i>
+            <span>Metas</span>
+        </button>
+        <button class="bottom-nav-item" data-section="relatorio">
+            <i class="fas fa-chart-line"></i>
+            <span>Relatório</span>
+        </button>
+        <button class="bottom-nav-item" data-section="configuracoes">
+            <i class="fas fa-gear"></i>
+            <span>Config</span>
+        </button>
+    </nav>
+
+    <!-- MODAL GENÉRICO -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal" id="modal">
+            <div class="modal-header">
+                <h3 id="modalTitle">Título</h3>
+                <button class="modal-close" onclick="App.closeModal()">
+                    <i class="fas fa-xmark"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/importar.js"></script>
+    <script src="js/metas.js"></script>
+    <script src="js/entradas.js"></script>
+    <script src="js/saidas.js"></script>
+    <script src="js/carteira.js"></script>
+    <script src="js/relatorio.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/configuracoes.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
